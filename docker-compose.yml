@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: uniflow-db
+    environment:
+      POSTGRES_DB: uniflow
+      POSTGRES_USER: uniflow
+      POSTGRES_PASSWORD: uniflow
+    ports:
+      - "5433:5432"
+    volumes:
+      - uniflow_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U uniflow -d uniflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build: .
+    container_name: uniflow-api
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/uniflow
+      SPRING_DATASOURCE_USERNAME: uniflow
+      SPRING_DATASOURCE_PASSWORD: uniflow
+      SERVER_PORT: 8080
+    ports:
+      - "8081:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  uniflow_pgdata:
