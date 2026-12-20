@@ -1,0 +1,16 @@
+# Service "headless" : donne au pod PostgreSQL un nom DNS stable (postgres.uniflow.svc)
+apiVersion: v1
+kind: Service
+metadata:
+  name: postgres
+  namespace: uniflow
+  labels:
+    app: postgres
+spec:
+  clusterIP: None
+  selector:
+    app: postgres
+  ports:
+    - name: postgres
+      port: 5432
+      targetPort: 5432
