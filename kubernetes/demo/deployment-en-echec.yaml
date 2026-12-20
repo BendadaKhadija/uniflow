@@ -1,0 +1,34 @@
+# DÉMO : pod volontairement en échec (mauvaise adresse de base de données).
+# Spring Boot ne peut pas se connecter -> CrashLoopBackOff -> on lit l'erreur avec kubectl logs.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: uniflow-api-en-echec
+  namespace: uniflow
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: uniflow-api-en-echec
+  template:
+    metadata:
+      labels:
+        app: uniflow-api-en-echec
+    spec:
+      containers:
+        - name: uniflow-api
+          image: uniflow:1.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: DB_URL
+              value: jdbc:postgresql://base-inexistante:5432/uniflow
+            - name: DB_USERNAME
+              value: uniflow
+            - name: DB_PASSWORD
+              value: faux
+          # sans sonde, le pod paraît "1/1 Running" entre deux crashs ; avec, il reste "0/1"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            periodSeconds: 5

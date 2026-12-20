@@ -1,0 +1,10 @@
+# Configuration non sensible de l'application
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: uniflow-config
+  namespace: uniflow
+data:
+  POSTGRES_DB: uniflow
+  DB_URL: jdbc:postgresql://postgres:5432/uniflow
+  SERVER_PORT: "8080"
