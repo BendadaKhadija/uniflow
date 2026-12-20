@@ -22,7 +22,8 @@ kubectl create secret generic uniflow-secret -n uniflow --from-env-file=.env
 kubectl apply -k kubernetes/
 
 kubectl get pods,svc,deploy,statefulset,pvc -n uniflow
-minikube service uniflow-api -n uniflow --url              # URL de l'API -> ajouter /swagger-ui.html
+kubectl port-forward -n uniflow svc/uniflow-api 18080:8080  # puis http://localhost:18080/swagger-ui.html
+# (sous Windows avec le driver Docker, `minikube service --url` bloque le terminal : préférer port-forward)
 ```
 
 ## 2. Démos
@@ -45,15 +46,17 @@ kubectl rollout undo deployment/uniflow-api -n uniflow       # retour arrière s
 **Pod en échec + logs**
 ```bash
 kubectl apply -f kubernetes/demo/deployment-en-echec.yaml
-kubectl get pods -n uniflow                                  # -> CrashLoopBackOff
-kubectl describe pod -n uniflow -l app=uniflow-api-en-echec
-kubectl logs -n uniflow -l app=uniflow-api-en-echec --tail=50   # UnknownHostException: base-inexistante
+kubectl get pods -n uniflow -w                               # 0/1, RESTARTS augmente, puis CrashLoopBackOff
+kubectl describe pod -n uniflow -l app=uniflow-api-en-echec  # Last State: Terminated, Exit Code 1
+# l'appli abandonne au bout d'environ 45 s ; --previous lit les logs du conteneur qui vient de planter
+kubectl logs -n uniflow -l app=uniflow-api-en-echec --previous | grep -E "ERROR|Caused by"
+#   -> PSQLException: The connection attempt failed
 kubectl delete -f kubernetes/demo/deployment-en-echec.yaml
 ```
 
 **Persistance des données PostgreSQL**
 ```bash
-URL=$(minikube service uniflow-api -n uniflow --url)
+URL=http://localhost:18080          # port-forward lancé dans un autre terminal
 curl -X POST $URL/api/etudiants -H "Content-Type: application/json" \
      -d '{"nom":"Alaoui","prenom":"Sara","email":"sara@uniflow.ma"}'
 
