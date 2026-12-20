@@ -1,5 +1,7 @@
 # UniFlow
 
+[![CI](https://github.com/BendadaKhadija/uniflow/actions/workflows/ci.yml/badge.svg)](https://github.com/BendadaKhadija/uniflow/actions/workflows/ci.yml)
+
 API REST de gestion des **étudiants**, des **formations** et des **inscriptions**, avec une chaîne DevOps complète :
 Git (GitFlow + Pull Requests), Docker (multi-stage + Compose), Kubernetes (Minikube).
 
@@ -106,13 +108,18 @@ kubectl get pods,svc,deploy -n uniflow
 
 Toutes les démos (scale, rolling update, pod en échec, persistance) : **[kubernetes/README.md](kubernetes/README.md)**.
 
-## 7. Organisation Git
+## 7. Intégration continue
+
+`.github/workflows/ci.yml` : à chaque push et à chaque Pull Request, GitHub Actions lance `mvn test`
+puis, si les tests passent, construit l'image Docker.
+
+## 8. Organisation Git
 
 - `main` : versions stables · `develop` : intégration · `feature/UNIFLOW-x-...` : une branche par user story
 - Chaque fonctionnalité passe par une **Pull Request vers `develop`**, relue par un autre membre
 - Messages de commit : `type(UNIFLOW-x): description` (`feat`, `fix`, `test`, `chore`, `ci`)
 
-## 8. Backlog
+## 9. Backlog
 
 | Ticket | User story |
 |---|---|
