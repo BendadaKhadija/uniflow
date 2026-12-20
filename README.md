@@ -92,6 +92,9 @@ curl http://localhost:8081/api/etudiants   # Sara est toujours là (volume unifl
 docker compose down -v                # supprime aussi le volume (remise à zéro)
 ```
 
+> PostgreSQL n'applique `POSTGRES_PASSWORD` qu'à la création du volume. Si vous changez le mot de passe dans `.env`
+> après coup, faites `docker compose down -v` (perte des données) ou changez-le dans la base avec `ALTER USER`.
+
 ## 6. Kubernetes (Minikube)
 
 Manifestes dans [`kubernetes/`](kubernetes/) : namespace, configmap, secret (créé depuis `.env`), deployment
