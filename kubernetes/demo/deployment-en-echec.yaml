@@ -26,3 +26,9 @@ spec:
               value: uniflow
             - name: DB_PASSWORD
               value: faux
+          # sans sonde, le pod paraît "1/1 Running" entre deux crashs ; avec, il reste "0/1"
+          readinessProbe:
+            httpGet:
+              path: /actuator/health/readiness
+              port: 8080
+            periodSeconds: 5
